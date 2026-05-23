@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moneta Markets IQ - Ticket Support</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Kurdish:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { 
+            --primary-color: #f72c3d; 
+            --primary-hover: #ff4554;
+            --primary-glow: rgba(247, 44, 61, 0.25);
+            --bg-dark: #02040a; 
+            --card-bg: rgba(10, 16, 32, 0.7);
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --text-gray: #94a3b8;
+            --text-muted: #64748b;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', 'Noto Sans Kurdish', sans-serif; transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: #f8fafc; 
+            min-height: 100vh; 
+            display: flex; 
+            flex-direction: column; 
+            overflow-x: hidden; 
+            position: relative;
+        }
+
+        /* 🌟 پاشبنەمای ئەنیمەیشن و ڕووناکی مۆدێرن */
+        .bg-glow-1 { position: fixed; top: -15%; right: -10%; width: 60vw; height: 60vw; background: rgba(247, 44, 61, 0.05); border-radius: 50%; filter: blur(160px); pointer-events: none; z-index: -2; animation: floatGlow 12s ease-in-out infinite alternate; }
+        .bg-glow-2 { position: fixed; bottom: -15%; left: -10%; width: 50vw; height: 50vw; background: rgba(59, 130, 246, 0.04); border-radius: 50%; filter: blur(160px); pointer-events: none; z-index: -2; animation: floatGlow 18s ease-in-out infinite alternate-reverse; }
+
+        @keyframes floatGlow {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(30px, 20px) scale(1.1); }
+        }
+
+        .bg-rotating-logo {
+            position: fixed; top: 50%; right:  850px; transform: translateY(-50%); width: 620px; height: 620px; border-radius: 50%;
+            background: url('https://i.ibb.co/ks05PtV2/image-removebg-preview.png') no-repeat center center; background-size: contain; opacity: 0.23; animation: spin 60s linear infinite; pointer-events: none; z-index: -1;
+        }
+        @keyframes spin { from { transform: translateY(-50%) rotate(0deg); } to { transform: translateY(-50%) rotate(360deg); } }
+
+        /* 💳 هێدەر و ناڤبار */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; padding: 18px 8%; 
+            background: rgba(4, 8, 16, 0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); 
+            border-bottom: 1px solid var(--border-color); position: relative; z-index: 100; 
+        }
+        .logo-section { display: flex; align-items: center; gap: 14px; }
+        .logo-section img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 0 8px var(--primary-glow)); }
+        .logo-text h1 { font-size: 16px; font-weight: 800; color: white; letter-spacing: 0.5px; }
+        .logo-text p { font-size: 9px; color: var(--primary-color); font-weight: 700; text-transform: uppercase; margin-top: 1px; letter-spacing: 1px; }
+
+        .lang-btn { 
+            background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); color: #f1f5f9; 
+            padding: 9px 22px; border-radius: 12px; font-size: 12px; font-weight: 600; cursor: pointer;
+        }
+        .lang-btn:hover { background: var(--primary-color); border-color: var(--primary-color); box-shadow: 0 0 20px var(--primary-glow); color: white; transform: translateY(-1px); }
+
+        /* 📦 کۆنتێنەری سەرەکی */
+        .main-container { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 40px 20px; z-index: 10; position: relative; width: 100%; }
+        .form-wrapper { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; min-height: 65vh; }
+
+        /* 💎 شێوازی مۆدێرنی کارتەکان (Glassmorphism) */
+        .card { 
+            background: var(--card-bg); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); 
+            border: 1px solid var(--border-color); border-radius: 24px; width: 100%; max-width: 460px; 
+            padding: 40px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255,255,255,0.05); 
+            text-align: center; position: relative; z-index: 10; 
+        }
+        body[dir="rtl"] .card { text-align: right; }
+
+        .card h2 { font-size: 24px; font-weight: 800; margin-bottom: 10px; color: white; letter-spacing: -0.3px; }
+        .card p { color: var(--text-gray); font-size: 14px; margin-bottom: 30px; line-height: 1.6; }
+
+        /* 📝 فۆرمەکان */
+        .form-group { text-align: left; margin-bottom: 20px; }
+        body[dir="rtl"] .form-group { text-align: right; }
+        .form-group label { display: block; font-size: 11px; color: var(--text-gray); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        input, textarea { 
+            width: 100%; background: rgba(3, 5, 10, 0.6); border: 1px solid var(--border-color); 
+            color: white; padding: 14px 16px; border-radius: 12px; font-size: 14px; outline: none; transition: all 0.2s ease;
+        }
+        input:hover, textarea:hover { border-color: var(--border-hover); }
+        input:focus, textarea:focus { border-color: var(--primary-color); background: rgba(3, 5, 10, 0.9); box-shadow: 0 0 0 4px var(--primary-glow); }
+        textarea { resize: none; height: 100px; }
+
+        /* 🔘 دوگمەی ناردن */
+        .submit-btn { 
+            width: 100%; background: linear-gradient(135deg, var(--primary-color), #d61b2b); color: white; 
+            border: none; padding: 15px; border-radius: 12px; font-size: 14px; font-weight: 700; 
+            cursor: pointer; margin-top: 10px; box-shadow: 0 4px 15px rgba(247, 44, 61, 0.2);
+        }
+        .submit-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(247, 44, 61, 0.4); }
+        .submit-btn:active { transform: translateY(0); }
+
+        /* 🛑 سندوقی ئۆفلاین و قفڵ بوون */
+        .system-offline-box, .cooldown-box { 
+            display: none; flex-direction: column; align-items: center; gap: 15px; padding: 40px; 
+            border: 1px solid rgba(247, 44, 61, 0.15); background: rgba(247, 44, 61, 0.01); border-radius: 24px; max-width: 460px; width: 100%; 
+        }
+        
+        /* ⏳ لۆدینگ */
+        .waiting-box { display: none; flex-direction: column; align-items: center; gap: 24px; padding: 50px 40px; }
+        .spinner { width: 40px; height: 40px; border: 3px solid rgba(247,44,61,0.1); border-top-color: var(--primary-color); border-radius: 50%; animation: spinLoader 0.8s linear infinite; }
+        @keyframes spinLoader { to { transform: rotate(360deg); } }
+
+        /* 💬 ڕووکاری مۆدێرنی چات چامبەر */
+        .chat-container { 
+            display: none; width: 100%; max-width: 480px; height: 600px; 
+            background: rgba(10, 16, 32, 0.85); backdrop-filter: blur(30px); -webkit-backdrop-filter: blur(30px); 
+            border: 1px solid var(--border-color); border-radius: 24px; flex-direction: column; overflow: hidden; 
+            box-shadow: 0 30px 60px -15px rgba(0, 0, 0, 0.6); z-index: 10; 
+        }
+        .chat-header { padding: 16px 24px; background: rgba(5, 9, 18, 0.6); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; gap: 14px; }
+        .chat-header h3 { font-size: 15px; font-weight: 700; color: white; }
+
+        .messages-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; background: rgba(3, 6, 12, 0.4); }
+        
+        /* ✉️ پەیامەکان */
+        .msg { max-width: 78%; padding: 11px 16px; font-size: 13.5px; line-height: 1.5; }
+        .msg.client { 
+            background: #161f33; color: #f1f5f9; align-self: flex-end; 
+            border-radius: 16px 16px 0 16px; border: 1px solid rgba(255,255,255,0.03);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .msg.admin { 
+            background: linear-gradient(135deg, var(--primary-color), #d61b2b); color: white; 
+            align-self: flex-start; border-radius: 16px 16px 16px 0;
+            box-shadow: 0 4px 12px rgba(247, 44, 61, 0.15);
+        }
+
+        .chat-footer { padding: 14px; background: rgba(5, 9, 18, 0.6); border-top: 1px solid var(--border-color); width: 100%; }
+        .input-wrapper { display: flex; background: rgba(3, 5, 10, 0.8); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; align-items: center; }
+        .chat-footer input { flex: 1; background: transparent; border: none; padding: 14px 16px; color: white; font-size: 13.5px; outline: none; }
+        .chat-footer button { 
+            background: var(--primary-color); color: white; border: none; height: 100%; 
+            padding: 14px 24px; font-weight: 700; font-size: 13.5px; cursor: pointer; transition: all 0.2s;
+        }
+        .chat-footer button:hover { background: var(--primary-hover); }
+
+        /* 🕒 کاتی ساردبوونەوە */
+        .time-badge { 
+            background: rgba(247, 44, 61, 0.08); border: 1px solid rgba(247, 44, 61, 0.2); 
+            color: #f72c3d; padding: 10px 20px; border-radius: 12px; font-weight: 800; 
+            font-size: 18px; margin: 15px 0; letter-spacing: 0.5px;
+        }
+
+        /* 📊 مێژوو */
+        .history-section { border-top: 1px solid var(--border-color); margin-top: 25px; padding-top: 20px; text-align: left; width: 100%; }
+        body[dir="rtl"] .history-section { text-align: right; }
+        .history-title { font-size: 12px; text-transform: uppercase; color: var(--text-muted); font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+        .history-item { display: flex; justify-content: space-between; align-items: center; background: rgba(3, 5, 10, 0.4); border: 1px solid var(--border-color); padding: 12px 16px; border-radius: 12px; font-size: 13px; }
+        .history-time { color: var(--text-gray); }
+        .status-badge { padding: 4px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+        .status-badge.open { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .status-badge.closed { background: rgba(247, 44, 61, 0.1); color: #f72c3d; border: 1px solid rgba(247, 44, 61, 0.2); }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow-1"></div>
+    <div class="bg-glow-2"></div>
+    <div class="bg-rotating-logo"></div>
+
+    <header>
+        <div class="logo-section">
+    <img src="https://i.ibb.co/ks05PtV2/image-removebg-preview.png" class="w-9 h-9 rotate-logo" alt="Logo">
+            <div class="logo-text">
+                <h1 id="navTitle">MONETA MARKETS IQ</h1>
+                <p id="navSub">Support Center</p>
+            </div>
+        </div>
+        <button class="lang-btn" onclick="toggleLanguage()">کوردی</button>
+    </header>
+
+    <div class="main-container">
+        <div class="form-wrapper">
+            
+            <div class="card" id="ticketFormCard">
+                <h2 id="formTitle">Open a Ticket</h2>
+                <p id="formDesc">Please fill in the details below to start a live conversation with our support team.</p>
+                
+                <div class="form-group" id="groupName">
+                    <label id="labelName">Full Name</label>
+                    <input type="text" id="name" placeholder="Zana Omer">
+                </div>
+                
+                <div class="form-group" id="groupPhone">
+                    <label id="labelPhone">Phone Number</label>
+                    <input type="tel" id="phone" placeholder="+964 0750 936 2626" oninput="this.value = this.value.replace(/[^0-9]/g, '');" style="text-align: left; direction: ltr;">
+                </div>
+                
+                <div class="form-group" id="groupMsg">
+                    <label id="labelMsg">How can we help you?</label>
+                    <textarea id="text" placeholder="Describe your issue..."></textarea>
+                </div>
+                <button class="submit-btn" id="submitBtn" onclick="submitTicket()">Submit Ticket</button>
+            </div>
+
+            <div class="card system-offline-box" id="systemOfflineScreen">
+                <div style="font-size: 28px; filter: drop-shadow(0 0 10px var(--primary-glow));">🛑</div>
+                <h2 style="color: #f72c3d; font-weight: 800;" id="offlineTitle">Support Center Offline</h2>
+                <p id="offlineDesc" style="color: #94a3b8;">We are currently closed or offline. Ticket creation is temporarily disabled by management.</p>
+            </div>
+
+            <div class="card cooldown-box" id="cooldownScreen">
+                <div style="font-size: 32px; margin-bottom: 5px;">⏳</div>
+                <h2 style="color: #f72c3d; font-weight: 800;" id="coolTitle">Ticket Creation Locked</h2>
+                <p id="coolDesc" style="color: #94a3b8; font-size: 14px; line-height: 1.6;">Time remaining until you can create a new ticket:</p>
+                
+                <div class="time-badge" id="cooldownTimeDisplay">00h 00m</div>
+                <p style="font-size: 11px; color: var(--text-muted);" id="coolNote">This security cooldown activates after a completed conversation.</p>
+
+                <div class="history-section">
+                    <div class="history-title">
+                        <span>📊</span> <span id="histTitle">Ticket Status History</span>
+                    </div>
+                    <div class="history-item">
+                        <div class="history-time" id="ticketTimeLabel">Recent Session</div>
+                        <span class="status-badge closed" id="ticketStatusLabel">Closed / داخراوە</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card waiting-box" id="waitingScreen">
+                <div class="spinner"></div>
+                <h2 id="waitTitle">Connecting to Support...</h2>
+                <p id="waitDesc" style="color: var(--text-gray); font-size: 14px;">Your ticket has been sent. Please hold on while an agent joins the chat.</p>
+            </div>
+
+            <div class="chat-container" id="chatInterface">
+                <div class="chat-header">
+                    <div style="padding: 4px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--border-color);">
+                        <img src="https://i.ibb.co/ks05PtV2/image-removebg-preview.png" style="width:28px; height:28px; filter: drop-shadow(0 0 4px var(--primary-glow));">
+                    </div>
+                    <div>
+                        <h3>Moneta Markets IQ</h3>
+                        <p style="font-size: 11px; color: #10b981; font-weight: 700; display: flex; align-items: center; gap: 4px;" id="chatStatus">
+                            <span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%; display: inline-block;"></span> Live Support Connected
+                        </p>
+                    </div>
+                </div>
+                <div class="messages-area" id="messages"></div>
+                <div class="chat-footer">
+                    <div class="input-wrapper">
+                        <input type="text" id="input" placeholder="Type your message here..." onkeypress="if(event.key==='Enter') sendMessage()">
+                        <button id="chatSendBtn" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+        let currentLang = 'en';
+        let myTicketId = null;
+        let isSystemOnline = true;
+        let savedPhoneForCheck = ''; 
+
+        const translations = {
+            en: {
+                navTitle: "MONETA MARKETS IQ", navSub: "Support Center", langBtn: "کوردی",
+                formTitle: "Open a Ticket", formDesc: "Please fill in the details below to start a live conversation with our support team.",
+                labelName: "Full Name", labelPhone: "Phone Number", labelMsg: "How can we help you?", submitBtn: "Submit Ticket",
+                offlineTitle: "Support Center Offline", offlineDesc: "We are currently closed or offline. Ticket creation is temporarily disabled by management.",
+                waitTitle: "Connecting to Support...", waitDesc: "Your ticket has been sent. Please hold on while an agent joins the chat.",
+                chatStatus: "Live Support Connected", sendBtn: "Send",
+                coolTitle: "Ticket Creation Locked", coolDesc: "Time remaining until you can create a new ticket:",
+                coolNote: "This security cooldown activates after a completed conversation.",
+                histTitle: "Ticket Status History", statusOpen: "Open / کراوەیە", statusClosed: "Closed / داخراوە", timeLabel: "Last Ticket"
+            },
+            ku: {
+                navTitle: "مۆنێتا مارکێتس IQ", navSub: "ناوەندی پاڵپشتی پێشکەوتوو", langBtn: "English",
+                formTitle: "کردنەوەی تیکێت", formDesc: "تکایە زانیارییەکانی خوارەوە پڕبکەرەوە بۆ دەستپێکردنی گفتوگۆ لەگەڵ تیمی پاڵپشتی.",
+                labelName: "ناوی تەواو", labelPhone: "ژمارەی مۆبایل", labelMsg: "چۆن دەتوانین یارمەتیت بدەین؟", submitBtn: "ناردنی تیکێت",
+                offlineTitle: "ناوەندی پاڵپشتی داخراوە", offlineDesc: "لە ئێستادا سیستمەکە داخراوە. ناردنی تیکێتی نوێ لەلایەن بەڕێوەبەرەوە ڕاگیراوە.",
+                waitTitle: "پەیوەستبوون بە پاڵپشتی...", waitDesc: "تیکێتەکەت نێردرا. تکایە چاوەڕوان بە تاوەکو نوێنەرێک دێتە ناو چاتەکەوە.",
+                chatStatus: "پاڵپشتی ڕاستەوخۆ پەیوەستە", sendBtn: "ناردن",
+                coolTitle: "دروستکردنی تیکێت قفڵ کراوە", coolDesc: "کاتی ماوە بۆ ئەوەی بتوانیت تیکێتی نوێ دروست بکەیتەوە:",
+                coolNote: "ئەم پاراستنە کاتییە چالاک دەبێت دوای کۆتایی هاتنی گفتوگۆکەت.",
+                histTitle: "مێژووی بارودۆخی تیکێت", statusOpen: "Open / کراوەیە", statusClosed: "Closed / داخراوە", timeLabel: "کۆتا تیکێت"
+            }
+        };
+
+        socket.on('system_status_update', (data) => {
+            isSystemOnline = data.active;
+            
+            const formCard = document.getElementById('ticketFormCard');
+            const offlineScreen = document.getElementById('systemOfflineScreen');
+            const waitingScreen = document.getElementById('waitingScreen');
+            const chatInterface = document.getElementById('chatInterface');
+            const cooldownScreen = document.getElementById('cooldownScreen');
+
+            if (!isSystemOnline) {
+                formCard.style.display = 'none';
+                waitingScreen.style.display = 'none';
+                chatInterface.style.display = 'none';
+                cooldownScreen.style.display = 'none';
+                offlineScreen.style.display = 'flex';
+            } else {
+                offlineScreen.style.display = 'none';
+                if (chatInterface.style.display !== 'flex' && 
+                    waitingScreen.style.display !== 'flex' && 
+                    cooldownScreen.style.display !== 'flex') {
+                    formCard.style.display = 'block';
+                }
+            }
+        });
+
+        socket.on('cooldown_error', (data) => {
+            document.getElementById('waitingScreen').style.display = 'none';
+            document.getElementById('chatInterface').style.display = 'none';
+            document.getElementById('ticketFormCard').style.display = 'none';
+            document.getElementById('systemOfflineScreen').style.display = 'none';
+            document.getElementById('cooldownScreen').style.display = 'flex';
+            
+            const displayStr = currentLang === 'ku' 
+                ? `${data.hours} کاتژمێر و ${data.minutes} خولەک` 
+                : `${data.hours}h and ${data.minutes}m`;
+                
+            document.getElementById('cooldownTimeDisplay').innerText = displayStr;
+            
+            const badge = document.getElementById('ticketStatusLabel');
+            badge.innerText = translations[currentLang].statusClosed;
+            badge.className = "status-badge closed";
+        });
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'ku' : 'en';
+            const t = translations[currentLang];
+            document.body.setAttribute('dir', currentLang === 'ku' ? 'rtl' : 'ltr');
+            document.getElementById('navTitle').innerText = t.navTitle;
+            document.getElementById('navSub').innerText = t.navSub;
+            document.querySelector('.lang-btn').innerText = t.langBtn;
+            document.getElementById('formTitle').innerText = t.formTitle;
+            document.getElementById('formDesc').innerText = t.formDesc;
+            document.getElementById('labelName').innerText = t.labelName;
+            document.getElementById('labelPhone').innerText = t.labelPhone;
+            document.getElementById('labelMsg').innerText = t.labelMsg;
+            document.getElementById('submitBtn').innerText = t.submitBtn;
+            document.getElementById('offlineTitle').innerText = t.offlineTitle;
+            document.getElementById('offlineDesc').innerText = t.offlineDesc;
+            document.getElementById('waitTitle').innerText = t.waitTitle;
+            document.getElementById('waitDesc').innerText = t.waitDesc;
+            document.getElementById('chatStatus').innerHTML = currentLang === 'ku' 
+                ? `<span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%; display: inline-block;"></span> ${t.chatStatus}` 
+                : `<span style="width: 6px; height: 6px; background: #10b981; border-radius: 50%; display: inline-block;"></span> ${t.chatStatus}`;
+            document.getElementById('chatSendBtn').innerText = t.sendBtn;
+            document.getElementById('coolTitle').innerText = t.coolTitle;
+            document.getElementById('coolDesc').innerText = t.coolDesc;
+            document.getElementById('coolNote').innerText = t.coolNote;
+            document.getElementById('histTitle').innerText = t.histTitle;
+            document.getElementById('ticketTimeLabel').innerText = t.timeLabel;
+            
+            if(document.getElementById('cooldownScreen').style.display === 'flex') {
+                document.getElementById('ticketStatusLabel').innerText = t.statusClosed;
+            }
+        }
+
+        function submitTicket() {
+            if(!isSystemOnline) return;
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const text = document.getElementById('text').value.trim();
+
+            if(!name || !phone || !text) {
+                alert(currentLang === 'ku' ? "تکایە هەموو خانەکان پڕبکەرەوە!" : "Please fill in all fields!");
+                return;
+            }
+            
+            savedPhoneForCheck = phone; 
+            document.getElementById('ticketFormCard').style.display = 'none';
+            document.getElementById('waitingScreen').style.display = 'flex';
+            socket.emit('create_ticket', { name, phone, text });
+        }
+
+        socket.on('ticket_created', (data) => { myTicketId = data.ticketId; });
+
+        function sendMessage() {
+            const inputEl = document.getElementById('input');
+            const text = inputEl.value.trim();
+            if(!text || !myTicketId || !isSystemOnline) return;
+            socket.emit('send_message', { ticketId: myTicketId, sender: 'client', text });
+            inputEl.value = '';
+        }
+
+        socket.on('receive_message', (data) => {
+            if(data.ticketId === myTicketId) {
+                const container = document.getElementById('messages');
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `msg ${data.sender}`;
+                msgDiv.innerText = data.text;
+                container.appendChild(msgDiv);
+                container.scrollTop = container.scrollHeight;
+            }
+        });
+
+        socket.on('ticket_status_changed', (data) => {
+            if(data.ticketId === myTicketId) {
+                if(data.status === 'Open' || data.status === 'Pending') {
+                    if (isSystemOnline) {
+                        document.getElementById('waitingScreen').style.display = 'none';
+                        document.getElementById('chatInterface').style.display = 'flex';
+                    }
+                }
+                
+                if(data.status === 'Completed') {
+                    myTicketId = null; 
+                    document.getElementById('messages').innerHTML = ''; 
+                    document.getElementById('chatInterface').style.display = 'none'; 
+                    
+                    if(savedPhoneForCheck && isSystemOnline) {
+                        socket.emit('create_ticket', { name: 'Check', phone: savedPhoneForCheck, text: 'Check' });
+                    } else if (isSystemOnline) {
+                        document.getElementById('ticketFormCard').style.display = 'block';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

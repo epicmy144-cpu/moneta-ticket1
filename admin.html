@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moneta Markets - Admin Control Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Kurdish:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/socket.io/socket.io.js"></script>
+    <style>
+        * { font-family: 'Plus Jakarta Sans', 'Noto Sans Kurdish', sans-serif; }
+        .rotate-logo { animation: spinLogo 20s linear infinite; }
+        @keyframes spinLogo { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #090d16; }
+        ::-webkit-scrollbar-thumb { background: #1f293d; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #f72c3d; }
+        
+        /* ئەنیمەیشنی فلاش لێدان بۆ ئاگاداری داخستنی سیستم */
+        .warning-flash { animation: flashBg 1.5s infinite; }
+        @keyframes flashBg {
+            0%, 100% { background-color: rgba(244, 63, 94, 0.2); border-color: #f43f5e; }
+            50% { background-color: rgba(244, 63, 94, 0.6); border-color: #ffffff; }
+        }
+    </style>
+</head>
+<body class="bg-[#05070c] text-slate-100 h-screen w-screen flex flex-col items-center justify-center font-sans overflow-hidden">
+
+    <div id="loginSection" class="w-full max-w-md mx-4 p-8 bg-[#0c0f17] border border-[#1f2535] rounded-3xl shadow-2xl transition-all duration-300 z-50">
+        <div class="flex flex-col items-center mb-8">
+            <img src="https://i.ibb.co/ks05PtV2/image-removebg-preview.png" class="w-16 h-16 rotate-logo mb-3" alt="Logo">
+            <h2 id="loginTitle" class="text-xl font-black tracking-wide text-white">چوونەژوورەوەی ستاف</h2>
+            <p id="loginSub" class="text-xs text-slate-500 mt-1">Moneta Markets IQ Management Panel</p>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label id="lblUser" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">ناوی بەکارهێنەر</label>
+                <input type="text" id="username" class="w-full bg-[#04060a] border border-[#1f2535] rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#f72c3d] transition-all" placeholder="owner / manager / admin">
+            </div>
+            <div>
+                <label id="lblPass" class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">پاسۆرد</label>
+                <input type="password" id="password" class="w-full bg-[#04060a] border border-[#1f2535] rounded-xl px-4 py-3.5 text-sm text-white placeholder-slate-600 focus:outline-none focus:border-[#f72c3d] transition-all" placeholder="••••••••">
+            </div>
+            <button onclick="login()" id="btnLogin" class="w-full bg-[#f72c3d] hover:bg-[#d61b2b] text-white font-bold py-3.5 rounded-xl text-sm transition-all shadow-lg shadow-[#f72c3d]/20 mt-2">چوونەژوورەوە</button>
+            <p id="loginError" class="text-red-500 text-xs text-center font-semibold mt-2 hidden"></p>
+        </div>
+    </div>
+
+    <div id="systemOfflineScreen" class="w-full max-w-xl mx-4 p-10 bg-[#0c0f17] border border-rose-900/40 rounded-3xl shadow-2xl text-center hidden flex-col items-center gap-4 transition-all duration-300 z-40">
+        <div class="text-5xl animate-pulse">🛑</div>
+        <h2 id="offTitle" class="text-2xl font-black text-[#f72c3d]">سیستەم لەلایەن خاوەنەوە داخراوە</h2>
+        <p id="offDesc" class="text-sm text-slate-400 max-w-md leading-relaxed">تەواوی بەشەکانی ناردنی تیکێت و وەڵامدانەوە لای کارمەندان بە شێوەیەکی کاتی ڕاگیراوە.</p>
+    </div>
+
+    <div id="adminDashboard" class="w-full h-full flex flex-col hidden opacity-0 transition-all duration-500">
+        
+        <div id="ownerWarningBanner" class="w-full warning-flash text-white text-center py-2 text-xs font-black tracking-wide hidden border-b border-rose-600 transition-all">
+            ⚠️ <span id="warningBannerText">ئاگاداری: سیستمەکە لە ئێستادا داخراوە و کارمەندان ناتوانن کار بکەن!</span> ⚠️
+        </div>
+
+        <header class="h-16 border-b border-[#1f2535] bg-[#0c0f17]/60 backdrop-blur-md flex items-center justify-between px-8 z-50">
+            <div class="flex items-center gap-3">
+                <img src="https://i.ibb.co/ks05PtV2/image-removebg-preview.png" class="w-9 h-9 rotate-logo" alt="Logo">
+                <div>
+                    <h1 class="text-sm font-black text-white tracking-wide">MONETA MARKETS IQ</h1>
+                    <p id="userRoleBadge" class="text-[10px] text-[#f72c3d] font-bold uppercase">ADMIN PANEL</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button onclick="toggleAdminLanguage()" id="langBtn" class="bg-[#131824] border border-[#1f2535] px-4 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:bg-[#1f293d] transition-all">English</button>
+
+                <div id="ownerControlUI" class="hidden items-center bg-[#101420] border border-[#1f2535] px-4 py-1.5 rounded-2xl gap-3">
+                    <span id="lblCtrl" class="text-xs font-bold text-slate-400">کۆنتڕۆڵی سیستمەکە:</span>
+                    <button id="systemToggleBtn" onclick="toggleSystemAction()" class="px-4 py-1 rounded-xl text-[11px] font-black text-white bg-emerald-600 transition-all shadow-md">چالاکە</button>
+                </div>
+
+                <span id="systemIndicator" class="text-xs bg-[#131824] border border-[#1f2535] px-4 py-1.5 rounded-xl text-slate-300 font-medium flex items-center gap-2">
+                    <span id="indicatorDot" class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                    <span id="indicatorText" class="font-bold">سیستەم چالاکە</span>
+                </span>
+                
+                <button onclick="logout()" id="btnLogout" class="text-xs font-bold text-slate-400 hover:text-[#f72c3d] transition-all">چوونەدەرەوە</button>
+            </div>
+        </header>
+
+        <div class="flex-1 flex overflow-hidden w-full relative">
+            <aside id="sidePanel" class="w-80 border-l border-[#1f2535] bg-[#0c0f17]/30 flex flex-col h-full">
+                <div class="p-4 border-b border-[#1f2535] space-y-3 bg-[#0c0f17]/60">
+                    <div class="relative">
+                        <input type="text" id="searchBar" oninput="filterTickets()" class="w-full bg-[#04060a] border border-[#1f2535] rounded-xl px-4 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#f72c3d]" placeholder="گەڕان بەپێی ناو یان مۆبایل...">
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="tabActive" onclick="switchTab('active')" class="py-2 rounded-lg text-[11px] font-bold bg-[#f72c3d] text-white">تیکێتە چالاکەکان</button>
+                        <button id="tabHistory" onclick="switchTab('history')" class="py-2 rounded-lg text-[11px] font-bold bg-[#131824] text-slate-400 border border-[#1f2535]">مێژوو</button>
+                    </div>
+                </div>
+                <div id="ticketsList" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+            </aside>
+
+            <main class="flex-1 flex flex-col h-full bg-[#06080d]">
+                <div id="noSelectedTicket" class="flex-1 flex flex-col items-center justify-center text-slate-500 gap-3">
+                    <span class="text-4xl">💬</span>
+                    <p id="lblNoSelect" class="text-xs font-medium">تکایە تیکێتێک لای ڕاستەوە هەڵبژێره</p>
+                </div>
+
+                <div id="chatSection" class="flex-1 flex flex-col h-full hidden">
+                    <div class="h-16 px-6 border-b border-[#1f2535] bg-[#0c0f17]/40 flex items-center justify-between">
+                        <div>
+                            <h3 id="chatActiveTitle" class="text-sm font-bold text-white">---</h3>
+                            <p id="chatActivePhone" class="text-[11px] text-slate-400 mt-0.5" style="direction: ltr;"></p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="updateStatus('Open')" id="btnReactivate" class="text-[11px] font-bold bg-[#131824] border border-[#1f2535] px-3 py-1.5 rounded-lg text-blue-400">چالاککردنەوە</button>
+                            <button onclick="updateStatus('Completed')" id="btnCloseTicket" class="text-[11px] font-bold bg-emerald-950/40 border border-emerald-800/60 px-3 py-1.5 rounded-lg text-emerald-400">✅ کۆتایی پێهێنان و داخستن</button>
+                        </div>
+                    </div>
+
+                    <div id="messagesContainer" class="flex-1 p-6 overflow-y-auto flex flex-col gap-3 bg-[#04060a]/30"></div>
+
+                    <div class="p-4 border-t border-[#1f2535] bg-[#0c0f17]/60">
+                        <div class="flex bg-[#04060a] border border-[#1f2535] rounded-xl overflow-hidden focus-within:border-[#f72c3d]">
+                            <input type="text" id="adminInput" onkeypress="if(event.key==='Enter') sendAdminMessage()" class="flex-1 bg-transparent border-none px-4 py-3.5 text-xs text-white focus:outline-none" placeholder="نامەکەت بنووسە...">
+                            <button onclick="sendAdminMessage()" id="btnSend" class="bg-[#f72c3d] text-white font-bold px-6 text-xs">ناردن</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const socket = io();
+        let allTickets = [];
+        let selectedTicketId = null;
+        let currentTab = 'active';
+        let userRole = 'admin';
+        let globalSystemState = true;
+        let adminLang = 'ku';
+
+        const adminTranslations = {
+            ku: {
+                loginTitle: "چوونەژوورەوەی ستاف", loginSub: "Moneta Markets IQ Management Panel",
+                lblUser: "ناوی بەکارهێنەر", lblPass: "پاسۆرد", btnLogin: "چوونەژوورەوە", langBtn: "English",
+                offTitle: "سیستەم لەلایەن خاوەنەوە داخراوە", offDesc: "تەواوی بەشەکانی ناردنی تیکێت و وەڵامدانەوە لای کارمەندان بە شێوەیەکی کاتی ڕاگیراوە.",
+                lblCtrl: "کۆنتڕۆڵی سیستمەکە:", btnLogout: "چوونەدەرەوە", tabActive: "تیکێتە چالاکەکان", tabHistory: "مێژوو",
+                searchPlaceholder: "گەڕان بەپێی ناو یان مۆبایل...", lblNoSelect: "تکایە تیکێتێک هەڵبژێره",
+                btnReactivate: "چالاککردنەوە", btnCloseTicket: "✅ کۆتایی پێهێنان و داخستن", sendPlaceholder: "نامەکەت بنووسە...", btnSend: "ناردن",
+                sysOnline: "سیستەم چالاکە", sysOffline: "سیستەم ناچالاکە", staffText: "ستاف",
+                warningText: "ئاگاداری: سیستمەکە لە ئێستادا داخراوە و کارمەندان ناتوانن کار بکەن!"
+            },
+            en: {
+                loginTitle: "Staff Login", loginSub: "Moneta Markets IQ Management Panel",
+                lblUser: "Username", lblPass: "Password", btnLogin: "Login", langBtn: "کوردی",
+                offTitle: "System Disabled by Owner", offDesc: "All ticket services and staff operations are temporarily suspended.",
+                lblCtrl: "System Control:", btnLogout: "Logout", tabActive: "Active Tickets", tabHistory: "History",
+                searchPlaceholder: "Search by name or phone...", lblNoSelect: "Please select a ticket from the list",
+                btnReactivate: "Reactivate", btnCloseTicket: "✅ Complete & Close", sendPlaceholder: "Type your message...", btnSend: "Send",
+                sysOnline: "System Online", sysOffline: "System Offline", staffText: "Staff",
+                warningText: "Warning: The system is currently CLOSED! Regular staff cannot access it."
+            }
+        };
+
+        function toggleAdminLanguage() {
+            adminLang = adminLang === 'ku' ? 'en' : 'ku';
+            const t = adminTranslations[adminLang];
+            
+            document.documentElement.setAttribute('dir', adminLang === 'ku' ? 'rtl' : 'ltr');
+            document.body.setAttribute('dir', adminLang === 'ku' ? 'rtl' : 'ltr');
+            
+            if(adminLang === 'ku') {
+                document.getElementById('sidePanel').classList.remove('border-r');
+                document.getElementById('sidePanel').classList.add('border-l');
+                document.getElementById('searchBar').style.textAlign = 'right';
+                document.getElementById('adminInput').style.textAlign = 'right';
+            } else {
+                document.getElementById('sidePanel').classList.remove('border-l');
+                document.getElementById('sidePanel').classList.add('border-r');
+                document.getElementById('searchBar').style.textAlign = 'left';
+                document.getElementById('adminInput').style.textAlign = 'left';
+            }
+
+            document.getElementById('loginTitle').innerText = t.loginTitle;
+            document.getElementById('loginSub').innerText = t.loginSub;
+            document.getElementById('lblUser').innerText = t.lblUser;
+            document.getElementById('lblPass').innerText = t.lblPass;
+            document.getElementById('btnLogin').innerText = t.btnLogin;
+            document.getElementById('langBtn').innerText = t.langBtn;
+            document.getElementById('offTitle').innerText = t.offTitle;
+            document.getElementById('offDesc').innerText = t.offDesc;
+            document.getElementById('lblCtrl').innerText = t.lblCtrl;
+            document.getElementById('btnLogout').innerText = t.btnLogout;
+            document.getElementById('tabActive').innerText = t.tabActive;
+            document.getElementById('tabHistory').innerText = t.tabHistory;
+            document.getElementById('searchBar').placeholder = t.searchPlaceholder;
+            document.getElementById('lblNoSelect').innerText = t.lblNoSelect;
+            document.getElementById('btnReactivate').innerText = t.btnReactivate;
+            document.getElementById('btnCloseTicket').innerText = t.btnCloseTicket;
+            document.getElementById('adminInput').placeholder = t.sendPlaceholder;
+            document.getElementById('btnSend').innerText = t.btnSend;
+            document.getElementById('warningBannerText').innerText = t.warningText;
+
+            updateSystemUIState();
+            renderTicketsList();
+            if(selectedTicketId) {
+                const current = allTickets.find(t => t.id === selectedTicketId);
+                if(current) renderMessages(current);
+            }
+        }
+
+        function login() {
+            const u = document.getElementById('username').value.trim();
+            const p = document.getElementById('password').value.trim();
+            const err = document.getElementById('loginError');
+
+            fetch('/api/admin-login', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username: u, password: p})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.success) {
+                    userRole = data.role;
+                    document.getElementById('loginSection').classList.add('hidden');
+                    document.getElementById('userRoleBadge').innerText = userRole.toUpperCase() + " PANEL";
+
+                    if(userRole === 'owner' || userRole === 'manager') {
+                        document.getElementById('ownerControlUI').classList.remove('hidden');
+                        document.getElementById('ownerControlUI').classList.add('flex');
+                    }
+                    loadTickets();
+                    updateSystemUIState();
+                } else {
+                    err.innerText = data.message;
+                    err.classList.remove('hidden');
+                }
+            });
+        }
+
+        function logout() { window.location.reload(); }
+
+        function loadTickets() {
+            fetch('/tickets')
+            .then(res => res.json())
+            .then(tickets => {
+                allTickets = tickets;
+                renderTicketsList();
+            });
+        }
+
+        function toggleSystemAction() {
+            socket.emit('toggle_system_global', { active: !globalSystemState });
+        }
+
+        function updateSystemUIState() {
+            const t = adminTranslations[adminLang];
+            const btn = document.getElementById('systemToggleBtn');
+            const dot = document.getElementById('indicatorDot');
+            const txt = document.getElementById('indicatorText');
+            const dash = document.getElementById('adminDashboard');
+            const offlineScreen = document.getElementById('systemOfflineScreen');
+            const warningBanner = document.getElementById('ownerWarningBanner');
+
+            const isCurrentlyLoggedIn = document.getElementById('loginSection').classList.contains('hidden');
+
+            if (globalSystemState) {
+                // کاتێک سیستم کراوەیە
+                offlineScreen.classList.add('hidden');
+                offlineScreen.classList.remove('flex');
+                if(warningBanner) warningBanner.classList.add('hidden');
+                
+                if(isCurrentlyLoggedIn) {
+                    dash.classList.remove('hidden');
+                    setTimeout(() => dash.classList.remove('opacity-0'), 50);
+                }
+
+                if(btn) { btn.className = "px-4 py-1 rounded-xl text-[11px] font-black text-white bg-emerald-600 transition-all uppercase"; btn.innerText = adminLang === 'ku' ? "چالاکە" : "Active"; }
+                if(dot) dot.className = "w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse";
+                if(txt) { txt.innerText = t.sysOnline; txt.style.color = "#10b981"; }
+            } else {
+                // کاتێک سیستم دادەخرێت 
+                if (userRole === 'owner' || userRole === 'manager') {
+                    // ئەگەر ئۆنەر یان مانیجەر بێت، مینیو و چات دیار دەمێنێت بەڵام باڕی ئاگاداری زەق دەکرێتەوە
+                    offlineScreen.classList.add('hidden');
+                    if(isCurrentlyLoggedIn) {
+                        dash.classList.remove('hidden');
+                        dash.classList.remove('opacity-0');
+                        if(warningBanner) warningBanner.classList.remove('hidden');
+                    }
+                } else {
+                    // ئەگەر کارمەندی ئاسایی بێت، شاشەکە بە تەواوی دادەخرێت
+                    dash.classList.add('hidden');
+                    if(isCurrentlyLoggedIn) {
+                        offlineScreen.classList.remove('hidden');
+                        offlineScreen.classList.add('flex');
+                    }
+                }
+
+                if(btn) { btn.className = "px-4 py-1 rounded-xl text-[11px] font-black text-white bg-rose-600 transition-all uppercase"; btn.innerText = adminLang === 'ku' ? "ناچالاکە" : "Offline"; }
+                if(dot) dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500";
+                if(txt) { txt.innerText = t.sysOffline; txt.style.color = "#f43f5e"; }
+            }
+        }
+
+        socket.on('system_status_update', (data) => {
+            globalSystemState = data.active;
+            updateSystemUIState();
+        });
+
+        function switchTab(tab) {
+            currentTab = tab;
+            const activeBtn = document.getElementById('tabActive');
+            const historyBtn = document.getElementById('tabHistory');
+            if(tab === 'active') {
+                activeBtn.className = "py-2 rounded-lg text-[11px] font-bold bg-[#f72c3d] text-white";
+                historyBtn.className = "py-2 rounded-lg text-[11px] font-bold bg-[#131824] text-slate-400 border border-[#1f2535]";
+            } else {
+                historyBtn.className = "py-2 rounded-lg text-[11px] font-bold bg-[#f72c3d] text-white";
+                activeBtn.className = "py-2 rounded-lg text-[11px] font-bold bg-[#131824] text-slate-400 border border-[#1f2535]";
+            }
+            renderTicketsList();
+        }
+
+        function filterTickets() { renderTicketsList(); }
+
+        function renderTicketsList() {
+            const container = document.getElementById('ticketsList');
+            if(!container) return;
+            container.innerHTML = '';
+            const searchQuery = document.getElementById('searchBar').value.toLowerCase().trim();
+
+            let filtered = allTickets.filter(t => {
+                if (currentTab === 'active') return t.status === 'Pending' || t.status === 'Open';
+                else return t.status === 'Completed';
+            });
+
+            if(searchQuery) {
+                filtered = filtered.filter(t => t.name.toLowerCase().includes(searchQuery) || t.phone.includes(searchQuery));
+            }
+
+            filtered.forEach(t => {
+                const isSelected = t.id === selectedTicketId;
+                const div = document.createElement('div');
+                div.className = `p-4 rounded-xl border cursor-pointer ${isSelected ? 'bg-[#131824] border-[#f72c3d]' : 'bg-[#0c0f17] border-[#1f2535]'}`;
+                div.onclick = () => selectTicket(t.id);
+
+                div.innerHTML = `
+                    <div class="flex justify-between items-center mb-1">
+                        <h4 class="text-xs font-bold text-white">${t.name}</h4>
+                        <span class="text-[10px] text-slate-400">${t.status}</span>
+                    </div>
+                    <p class="text-[11px] text-slate-400 truncate">${t.text}</p>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function selectTicket(id) {
+            selectedTicketId = id;
+            document.getElementById('noSelectedTicket').classList.add('hidden');
+            document.getElementById('chatSection').classList.remove('hidden');
+            renderTicketsList();
+            const ticket = allTickets.find(t => t.id === id);
+            if(ticket) {
+                document.getElementById('chatActiveTitle').innerText = ticket.name;
+                document.getElementById('chatActivePhone').innerText = ticket.phone;
+                renderMessages(ticket);
+            }
+        }
+
+        function renderMessages(ticket) {
+            const container = document.getElementById('messagesContainer');
+            if(!container) return;
+            container.innerHTML = '';
+            
+            const t = adminTranslations[adminLang];
+
+            ticket.messages.forEach(m => {
+                const wrapper = document.createElement('div');
+                wrapper.className = `w-full flex ${m.sender === 'client' ? 'justify-start' : 'justify-end'}`;
+                
+                const msg = document.createElement('div');
+                msg.className = `px-4 py-2 rounded-xl text-xs max-w-[75%] ${m.sender === 'client' ? 'bg-[#131824]' : 'bg-[#f72c3d] text-white'}`;
+                
+                if(m.sender !== 'client' && (userRole === 'owner' || userRole === 'manager')) {
+                    msg.innerHTML = `<span class="opacity-55 block text-[10px] mb-0.5 font-bold">${t.staffText}</span>${m.text}`;
+                } else if (m.sender !== 'client') {
+                    msg.innerHTML = `<span class="opacity-55 block text-[10px] mb-0.5 font-bold">${m.adminName || t.staffText}</span>${m.text}`;
+                } else {
+                    msg.innerText = m.text;
+                }
+
+                wrapper.appendChild(msg);
+                container.appendChild(wrapper);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function updateStatus(status) {
+            if(!selectedTicketId) return;
+            socket.emit('update_ticket_status', { ticketId: selectedTicketId, status });
+        }
+
+        function sendAdminMessage() {
+            const text = document.getElementById('adminInput').value.trim();
+            if(!text || !selectedTicketId) return;
+            socket.emit('send_message', { ticketId: selectedTicketId, sender: 'admin', adminName: userRole, text });
+            document.getElementById('adminInput').value = '';
+        }
+
+        socket.on('ticket_list_update', (tickets) => {
+            allTickets = tickets;
+            renderTicketsList();
+            if(selectedTicketId) {
+                const current = tickets.find(t => t.id === selectedTicketId);
+                if(current) renderMessages(current);
+            }
+        });
+    </script>
+</body>
+</html>
